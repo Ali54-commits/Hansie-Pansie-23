@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Makers</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<div id="siteNav"></div>
+<main class='page'><span class='label'>Team</span><h1>Makers</h1><section id='list' class='grid'></section></main>
+<div id="siteFooter"></div>
+<script>document.addEventListener('DOMContentLoaded', async () => {const d=await getData('makers'); document.getElementById('list').innerHTML=d.map(cardHTML).join('')})</script>
+</body>
+</html>

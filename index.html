@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hansie Pansie</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<div id="siteNav"></div>
+<header class="hero" id="homeHero"></header>
+<main class="page">
+<section class="peek"><div class="peekHansie">HP</div><h2>Welkom in de wereld van Hansie Pansie</h2><p>Alles wat fans nodig hebben staat hier: strips, moppen, nieuws, archief, kalender, Hall of Fame, personages en de volledige Hansie Pansie-wereld.</p></section>
+<section class="spotlight" id="spotlight"></section>
+<section class="quickgrid"><a href="strips.html"><b>📚 Strips</b><span>Lees de nieuwste verhalen</span></a><a href="moppen.html"><b>🏆 Top 10</b><span>De flauwste moppen</span></a><a href="wereld.html"><b>🗺️ Wereld</b><span>Ontdek alle locaties</span></a><a href="kalender.html"><b>📅 Kalender</b><span>Bekijk wat eraan komt</span></a></section>
+</main>
+<div id="siteFooter"></div>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const h = await getData("home");
+  document.getElementById("homeHero").innerHTML = `<div><span class="label">Officiële fansite</span><h1>${esc(h.titel)}</h1><p class="tag">${esc(h.ondertitel)}</p><p class="lead">${esc(h.tekst)}</p><a class="btn" href="strips.html">${esc(h.knop1)}</a><a class="btn blue" href="moppen.html">${esc(h.knop2)}</a></div><div class="coverCard"><img src="${esc(h.cover)}" onerror="this.src='hansie-fallback.svg'"></div>`;
+  const p = await getData("populair");
+  document.getElementById("spotlight").innerHTML = `<div class="thumb big">${p.img?`<img src="${esc(p.img)}">`:"🥇"}</div><div><span class="label">Populairste strip van de maand</span><h2>${esc(p.titel)}</h2><p>${esc(p.tekst)}</p><a class="btn" href="${esc(p.link)}">Lees nu</a></div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top 10 moppen</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<div id="siteNav"></div>
+<main class='page'><span class='label'>Maandelijks bewerkbaar</span><h1>Top 10 moppen</h1><ol id='moppenList' class='ranking'></ol></main>
+<div id="siteFooter"></div>
+<script>document.addEventListener('DOMContentLoaded', async () => {const d=await getData('moppen'); document.getElementById('moppenList').innerHTML=d.map((x,i)=>`<li><span>${i+1}</span><p>${esc(x)}</p></li>`).join('')})</script>
+</body>
+</html>

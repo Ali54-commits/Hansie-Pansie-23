@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bewerk website</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<div id="siteNav"></div>
+<main class="page editor"><span class="label">Alleen makers</span><h1>Bewerk bijna alles</h1>
+<section class="statusBox" id="statusBox"></section>
+<section id="loginBox" class="box"><input id="pw" type="password" placeholder="Wachtwoord"><button onclick="openEditor()">Open editor</button></section>
+<section id="editorBox" class="hidden">
+<div class="box"><h2>Homepagina</h2><div id="homeEdit"></div><button onclick="saveHome()">Home opslaan</button></div>
+<div class="box"><h2>Populairste strip van de maand</h2><div id="popEdit"></div><button onclick="savePop()">Populairste opslaan</button></div>
+<div class="box"><h2>Top 10 moppen</h2><div id="mopEdit"></div><button onclick="saveMoppen()">Moppen opslaan</button></div><div class="box"><h2>Strips</h2><div id="stripsEdit"></div><button onclick="saveCards('strips')">Strips opslaan</button></div><div class="box"><h2>Nieuws</h2><div id="nieuwsEdit"></div><button onclick="saveCards('nieuws')">Nieuws opslaan</button></div><div class="box"><h2>Striparchief</h2><div id="archiefEdit"></div><button onclick="saveCards('archief')">Striparchief opslaan</button></div><div class="box"><h2>Kalender</h2><div id="kalenderEdit"></div><button onclick="saveCards('kalender')">Kalender opslaan</button></div><div class="box"><h2>Hall of Fame</h2><div id="hallEdit"></div><button onclick="saveCards('hall')">Hall of Fame opslaan</button></div><div class="box"><h2>Hansie Pansie Wereld</h2><div id="wereldEdit"></div><button onclick="saveCards('wereld')">Hansie Pansie Wereld opslaan</button></div><div class="box"><h2>Personages</h2><div id="personagesEdit"></div><button onclick="saveCards('personages')">Personages opslaan</button></div><div class="box"><h2>Makers</h2><div id="makersEdit"></div><button onclick="saveCards('makers')">Makers opslaan</button></div></section></main>
+<div id="siteFooter"></div>
+<script>
+const keys=["strips","nieuws","archief","kalender","hall","wereld","personages","makers"];
+document.addEventListener("DOMContentLoaded",()=>{document.getElementById("statusBox").innerHTML = supabaseReady() ? "<b>Status:</b> ✅ Supabase staat aan. Wijzigingen zijn zichtbaar voor iedereen." : "<b>Status:</b> ⚠️ Supabase is nog niet ingesteld. Vul config.js in en voer supabase-setup.sql uit.";});
+function openEditor(){if(document.getElementById("pw").value===window.HP_CONFIG.adminPassword){document.getElementById("loginBox").classList.add("hidden");document.getElementById("editorBox").classList.remove("hidden");loadEditor()}else alert("Fout wachtwoord")}
+function input(l,id,v){return `<label>${l}</label><input id="${id}" value="${String(v||"").replaceAll('"',"&quot;")}">`}
+function area(l,id,v){return `<label>${l}</label><textarea id="${id}">${v||""}</textarea>`}
+async function loadEditor(){const h=await getData("home");document.getElementById("homeEdit").innerHTML=input("Titel","homeTitel",h.titel)+input("Ondertitel","homeOnder",h.ondertitel)+area("Tekst","homeTekst",h.tekst)+input("Cover afbeelding","homeCover",h.cover)+input("Knop 1","homeKnop1",h.knop1)+input("Knop 2","homeKnop2",h.knop2);const p=await getData("populair");document.getElementById("popEdit").innerHTML=input("Datum","popDatum",p.datum)+input("Titel","popTitel",p.titel)+area("Tekst","popTekst",p.tekst)+input("Afbeelding","popImg",p.img)+input("Link","popLink",p.link);let m=await getData("moppen");document.getElementById("mopEdit").innerHTML=m.map((x,i)=>area("Mop "+(i+1),"mop"+i,x)).join("");for(const k of keys)await loadCards(k)}
+async function loadCards(k){let d=await getData(k);document.getElementById(k+"Edit").innerHTML=d.map((x,i)=>`<div class="edititem"><h3>${k} ${i+1}</h3>${input("Datum / plek / nummer","a_"+k+"_"+i,x.datum)}${input("Titel","t_"+k+"_"+i,x.titel)}${area("Tekst","x_"+k+"_"+i,x.tekst)}${input("Afbeelding","i_"+k+"_"+i,x.img)}</div>`).join("")}
+async function saveHome(){let ok=await setData("home",{titel:homeTitel.value,ondertitel:homeOnder.value,tekst:homeTekst.value,cover:homeCover.value,knop1:homeKnop1.value,knop2:homeKnop2.value});if(ok)alert("Home opgeslagen")}
+async function savePop(){let ok=await setData("populair",{datum:popDatum.value,titel:popTitel.value,tekst:popTekst.value,img:popImg.value,link:popLink.value});if(ok)alert("Populairste strip opgeslagen")}
+async function saveMoppen(){let a=[];for(let i=0;i<10;i++)a.push(document.getElementById("mop"+i).value);let ok=await setData("moppen",a);if(ok)alert("Moppen opgeslagen")}
+async function saveCards(k){let old=await getData(k),a=[];for(let i=0;i<old.length;i++)a.push({datum:document.getElementById("a_"+k+"_"+i).value,titel:document.getElementById("t_"+k+"_"+i).value,tekst:document.getElementById("x_"+k+"_"+i).value,img:document.getElementById("i_"+k+"_"+i).value});let ok=await setData(k,a);if(ok)alert(k+" opgeslagen")}
+</script>
+</body>
+</html>
